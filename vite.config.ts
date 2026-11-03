@@ -125,10 +125,17 @@ function buildId(): string {
 }
 
 /**
- * 反代/自定义域名白名单：Vite 会对 Host 头做校验，未列入的主机会返回 403。
- * 需要新增域名时加到这里（以 "." 开头表示同时允许其子域）。
+ * Dev / Preview 的 Host 校验：`true` 表示接受任意 Host。
+ *
+ * 之前这里写的是具体的反代域名白名单，但那是**内网环境信息**，不应出现在公开仓库里。
+ * 而且对本项目来说这条校验没有安全收益：Litepad 是纯前端静态应用，没有后端、
+ * 没有鉴权、没有 Cookie / 会话，也不做任何基于 Host 的服务端逻辑 ——
+ * 只要能访问到 dev server，就已经能拿到全部内容，限制 Host 只是挡住"用别的域名访问"。
+ * 真正需要收紧 Host 的场景（防 DNS rebinding 打内网服务）不适用于一个无后端页面。
+ *
+ * 注意：Vite 的类型是 `string[] | true`，**没有** `'*'` 这种写法；`true` 才是"允许全部"。
  */
-const ALLOWED_HOSTS = ['litepad.dev-u26-001.services.local']
+const ALLOWED_HOSTS = true
 
 // https://vite.dev/config/
 export default defineConfig({

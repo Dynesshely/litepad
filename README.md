@@ -57,7 +57,9 @@ npm run typecheck  # vue-tsc 类型检查
 
 > 请通过 **http** 访问（dev / preview / 任意静态服务器），不要用 `file://` ——
 > 不同浏览器对 `file://` 页面的 `localStorage` 支持不一致（页面会自检并给出提示）。
-> 反向代理到自定义域名时，记得把域名加进 `vite.config.ts` 的 `server.allowedHosts`。
+> 反代到任意域名都能直接访问：`server.allowedHosts` 设为 `true`（不做 Host 白名单）——
+> Litepad 是纯前端静态应用，无后端、无鉴权、无 Cookie，限制 Host 没有安全收益，
+> 反而会把内网域名之类的环境信息写进仓库。
 
 ## Docker 部署
 

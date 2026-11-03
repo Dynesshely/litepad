@@ -21,8 +21,10 @@ npm run preview    # 预览构建产物
 npm run typecheck  # vue-tsc 类型检查
 ```
 
-端口在 `vite.config.ts` 里固定为 `18080` 且监听 `0.0.0.0`；反代域名需加入
-`server.allowedHosts`（Vite 对未知 Host 会返回 403）。
+端口在 `vite.config.ts` 里固定为 `18080` 且监听 `0.0.0.0`；`server.allowedHosts` 设为
+`true`（接受任意 Host）。刻意**不维护域名白名单**：本项目是纯前端静态应用，没有后端、
+鉴权与 Cookie，Host 校验没有安全收益，却会把内网域名等环境信息写进公开仓库
+（详见工作区 `AGENTS.md` 的隐私约定）。
 
 ### 开发服务器启停（DevHub）
 

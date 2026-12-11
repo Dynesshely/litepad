@@ -879,6 +879,7 @@ export function openXLangDialog(): void {
 
 export function setXLangMode(mode: 'pinyin' | 'text' | 'both'): void {
   st.dialog.xlangMode = mode
+  st.dialog.xlangError = ''
 }
 
 /**

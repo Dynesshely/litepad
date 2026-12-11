@@ -24,8 +24,12 @@ const rows = computed<Row[]>(() => {
   const q = query.value.trim()
   const out: Row[] = []
   COMMANDS.forEach((def, index) => {
-    const score = q ? fuzzyScore(q, searchHaystack(def)) : 1
-    if (score > 0) out.push({ def, title: t(def.titleKey), group: t(def.groupKey), score: score * 1000 - index })
+    const title = t(def.titleKey)
+    // 标题命中优先于关键词命中：否则搜「转为」时，关键词写着「转为大写」的命令
+    // 会因为索引更小而排在「转为 “X 语言”」前面，回车就执行错命令。
+    const titleScore = q ? fuzzyScore(q, title) : 1
+    const score = q ? Math.max(fuzzyScore(q, searchHaystack(def)), titleScore > 0 ? titleScore + 300 : 0) : 1
+    if (score > 0) out.push({ def, title, group: t(def.groupKey), score: score * 1000 - index })
   })
   return out.sort((a, b) => b.score - a.score)
 })

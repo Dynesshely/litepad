@@ -163,12 +163,18 @@ export const st = reactive({
   /** 命令参数输入 / 信息展示弹框 */
   dialog: {
     open: false,
-    mode: 'input' as 'input' | 'info',
+    mode: 'input' as 'input' | 'info' | 'xlang',
     title: '',
     label: '',
     placeholder: '',
     value: '',
     rows: [] as { label: string; value: string }[],
+    /** 「转为 X 语言」：目标字母（A–Z） */
+    letter: '',
+    /** 「转为 X 语言」：输出格式 */
+    xlangMode: 'both' as 'pinyin' | 'text' | 'both',
+    /** 「转为 X 语言」：校验错误提示 */
+    xlangError: '',
   },
   toast: null as { seq: number; msg: string } | null,
   banner: null as Banner | null,
@@ -840,6 +846,9 @@ export function openPrompt(opts: { title: string; label: string; placeholder?: s
     placeholder: opts.placeholder ?? '',
     value: opts.value ?? '',
     rows: [],
+    letter: '',
+    xlangMode: st.dialog.xlangMode,
+    xlangError: '',
   }
 }
 export function submitPrompt(): void {
@@ -851,10 +860,85 @@ export function submitPrompt(): void {
 export function cancelPrompt(): void {
   closeDialog()
 }
+/** 「转为 X 语言」弹框：输入 A–Z 字母并选择输出格式 */
+export function openXLangDialog(): void {
+  pendingPromptSubmit = null
+  st.dialog = {
+    open: true,
+    mode: 'xlang',
+    title: t('cmd.text.toXLang'),
+    label: '',
+    placeholder: '',
+    value: '',
+    rows: [],
+    letter: '',
+    xlangMode: 'both',
+    xlangError: '',
+  }
+}
+
+export function setXLangMode(mode: 'pinyin' | 'text' | 'both'): void {
+  st.dialog.xlangMode = mode
+}
+
+/**
+ * 提交「转为 X 语言」：校验字母 → 取当前作用域文本 → 动态加载转换模块 → 单步替换。
+ * 转换是异步的（pinyin-pro 按需加载），期间若用户切换了草稿则放弃写入。
+ */
+export function submitXLang(): void {
+  const letter = (st.dialog.letter || '').trim()
+  if (!/^[A-Za-z]$/.test(letter)) {
+    st.dialog.xlangError = t('xlang.err.letter')
+    return
+  }
+  const target = sink?.getTarget()
+  if (!target) {
+    closeDialog()
+    return
+  }
+  const source = target.hasSelection ? target.selected : target.full
+  const start = target.hasSelection ? target.selectionStart : 0
+  const end = target.hasSelection ? target.selectionEnd : target.full.length
+  if (!source.trim()) {
+    st.dialog.xlangError = t('xlang.err.empty')
+    return
+  }
+  if (!/\p{Script=Han}/u.test(source)) {
+    st.dialog.xlangError = t('xlang.err.noChinese')
+    return
+  }
+
+  const mode = st.dialog.xlangMode
+  const docId = st.currentId
+  closeDialog()
+  void (async () => {
+    try {
+      const { convertToXLang } = await import('./lib/xlang')
+      const out = await convertToXLang(source, { letter, mode })
+      if (st.currentId !== docId || !sink) return
+      sink.replaceRange(start, end, out)
+      showToast(t('xlang.done', { letter: letter.toUpperCase() }))
+    } catch (err) {
+      showToast(t('cmd.error', { title: t('cmd.text.toXLang'), msg: String(err) }))
+    }
+  })()
+}
+
 /** 信息型弹框（只读命令的结果展示） */
 export function openInfo(title: string, rows: { label: string; value: string }[]): void {
   pendingPromptSubmit = null
-  st.dialog = { open: true, mode: 'info', title, label: '', placeholder: '', value: '', rows }
+  st.dialog = {
+    open: true,
+    mode: 'info',
+    title,
+    label: '',
+    placeholder: '',
+    value: '',
+    rows,
+    letter: '',
+    xlangMode: st.dialog.xlangMode,
+    xlangError: '',
+  }
 }
 export function closeDialog(): void {
   pendingPromptSubmit = null
@@ -904,6 +988,7 @@ export function runCommandById(id: string, arg?: string): void {
         goToLine: (line) => sink?.goToLine(line),
         openSettings: () => openSettings(),
         openLangMenu: () => openLangMenu(),
+        openXLang: () => openXLangDialog(),
       })
     } catch (err) {
       showToast(t('cmd.error', { title, msg: String(err) }))

@@ -109,6 +109,16 @@ litepad/
         └── ToastHost.vue       # 轻提示
 ```
 
+### 生成「转为 X 语言」的数据表
+
+```bash
+npm run gen:xlang   # 重新生成 src/lib/xlangTable.ts
+```
+
+数据来自 pinyin-pro（MIT）的词典与 `scripts/data/hanzi-frequency.tsv`（Jun Da 字频表，经 hanziDB.csv，MIT）。
+改完生成脚本或升级 pinyin-pro 后跑一次，`vue-tsc` 会校验产出。
+产物约 1400 条，随仓库提交；运行时不需要网络。
+
 ## 内部约定
 
 ### 存储键命名空间

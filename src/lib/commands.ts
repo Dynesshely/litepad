@@ -75,6 +75,8 @@ export interface ActionCommand extends CommandBase {
     openSettings: () => void
     /** 打开底栏的代码语言（着色）选择菜单 */
     openLangMenu: () => void
+    /** 打开「转为 X 语言」弹框 */
+    openXLang: () => void
   }) => void
 }
 
@@ -379,6 +381,17 @@ export const COMMANDS: CommandDef[] = [
     keywords: ['spaces', '空白折叠'],
     scope: 'auto',
     transform: (text) => text.replace(/[ \t]+/g, ' '),
+  },
+
+  {
+    kind: 'action',
+    id: 'text.toXLang',
+    groupKey: G_TEXT,
+    titleKey: 'cmd.text.toXLang',
+    // 关键词要同时覆盖中英文：命令面板的搜索文本取自「当前界面语言」的标题，
+    // 英文界面下若不写中文别名，搜「转为」就命中不了。
+    keywords: ['x language', 'd language', 'pinyin', 'letter', 'convert', '转为', '转为x语言', 'x语言', 'd语言', '拼音', '声母', '字母', '转换'],
+    run: ({ openXLang }) => openXLang(),
   },
 
   /* ---------------- 导航与信息 ---------------- */

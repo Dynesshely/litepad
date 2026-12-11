@@ -9,11 +9,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "gen:xlang": "node scripts/gen-xlang-data.mjs"
   },
   "dependencies": {
     "@lucide/vue": "^1.46.0",
     "monaco-editor": "^0.56.0",
+    "pinyin-pro": "^3.29.5",
     "vue": "^3.5.42"
   },
   "devDependencies": {
